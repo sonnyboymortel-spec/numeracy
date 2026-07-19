@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oral Numeracy Test — San Andres NHS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2321332C'/%3E%3Cg fill='none' stroke='%23F6F1E4' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M16 20h10M21 15v10'/%3E%3Cpath d='M38 20h10'/%3E%3Cpath d='M16 44l10-10M16 34l10 10'/%3E%3Ccircle cx='40' cy='38' r='1.6' fill='%23F6F1E4' stroke='none'/%3E%3Ccircle cx='40' cy='46' r='1.6' fill='%23F6F1E4' stroke='none'/%3E%3Cpath d='M36 42h8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --chalk-deep:#1B2C25;
+    --chalk-panel:#25392F;
+    --chalk-panel-light:#2E4638;
+    --cream:#F6F1E4;
+    --cream-dim:#CFC9B6;
+    --marigold:#E8A33D;
+    --coral:#D96B4D;
+    --teal:#5FA98A;
+    --ink:#12211B;
+    --line: rgba(246,241,228,0.14);
+    --radius: 18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 700px at 15% -10%, rgba(232,163,61,0.10), transparent 60%),
+      radial-gradient(1000px 600px at 110% 10%, rgba(95,169,138,0.12), transparent 55%),
+      var(--chalk-deep);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:32px 18px 60px;
+  }
+  .brandbar{
+    width:100%;
+    max-width:760px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:28px;
+  }
+  .icon-badge{
+    width:46px;height:46px;border-radius:12px;
+    background:linear-gradient(155deg,var(--chalk-panel-light),var(--chalk-panel));
+    border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    flex:none;
+  }
+  .icon-badge svg{width:26px;height:26px;}
+  .brand-text{display:flex;flex-direction:column;line-height:1.15;}
+  .brand-text .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--marigold);font-weight:600;}
+  .brand-text .name{font-family:'Fraunces',serif;font-size:19px;font-weight:600;}
+  .spacer{flex:1;}
+  .dash-link{
+    background:none;border:1px solid var(--line);color:var(--cream-dim);
+    font-family:'Inter',sans-serif;font-size:13px;padding:9px 14px;border-radius:100px;
+    cursor:pointer;transition:.15s;
+  }
+  .dash-link:hover{border-color:var(--marigold);color:var(--marigold);}
+
+  .card{
+    width:100%;max-width:760px;
+    background:var(--chalk-panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:44px 40px;
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;top:-60px;right:-60px;width:200px;height:200px;
+    background:radial-gradient(circle, rgba(232,163,61,0.16), transparent 70%);
+    pointer-events:none;
+  }
+  .screen{display:none;}
+  .screen.active{display:block;animation:fadein .35s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:32px;margin:0 0 6px;letter-spacing:-.01em;}
+  .sub{color:var(--cream-dim);font-size:15px;margin:0 0 28px;line-height:1.5;}
+  .school-tag{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);
+    font-weight:600;margin-bottom:14px;
+  }
+  .instructions{list-style:none;padding:0;margin:0 0 32px;display:flex;flex-direction:column;gap:10px;}
+  .instructions li{
+    display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--cream-dim);line-height:1.5;
+  }
+  .instructions li b{color:var(--cream);}
+  .instructions .num{
+    flex:none;width:22px;height:22px;border-radius:6px;background:var(--chalk-panel-light);
+    display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;
+    font-size:11px;color:var(--marigold);border:1px solid var(--line);
+  }
+
+  .btn-primary{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    background:var(--marigold);color:var(--ink);
+    border:none;border-radius:100px;
+    font-family:'Inter',sans-serif;font-weight:700;font-size:16px;
+    padding:16px 30px;cursor:pointer;transition:.15s;width:100%;
+  }
+  .btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px);}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+  .btn-secondary{
+    background:none;border:1px solid var(--line);color:var(--cream);
+    border-radius:100px;font-size:14px;font-weight:600;padding:12px 22px;cursor:pointer;
+  }
+  .btn-secondary:hover{border-color:var(--marigold);color:var(--marigold);}
+  .btn-row{display:flex;gap:12px;margin-top:18px;}
+
+  .mic-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px 0 6px;}
+  .mic-circle{
+    width:88px;height:88px;border-radius:50%;
+    background:var(--chalk-panel-light);border:2px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+  }
+  .mic-circle.listening{border-color:var(--coral);}
+  .mic-circle.listening::after{
+    content:"";position:absolute;inset:-8px;border-radius:50%;
+    border:2px solid var(--coral);opacity:.6;animation:pulse 1.4s ease-out infinite;
+  }
+  @keyframes pulse{0%{transform:scale(.9);opacity:.7;}100%{transform:scale(1.5);opacity:0;}}
+  .mic-status{font-size:13px;color:var(--cream-dim);text-align:center;min-height:18px;}
+  .heard{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--marigold);min-height:20px;}
+
+  .name-display{
+    font-family:'Fraunces',serif;font-size:28px;font-weight:600;
+    background:var(--chalk-panel-light);border:1px solid var(--line);border-radius:14px;
+    padding:20px;text-align:center;margin:18px 0 8px;
+  }
+
+  .assess-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;}
+  .progress-tag{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--cream-dim);}
+  .timer{
+    font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;
+    background:var(--chalk-panel-light);border:1px solid var(--line);
+    padding:7px 14px;border-radius:100px;color:var(--marigold);
+  }
+  .timer.low{color:var(--coral);border-color:var(--coral);}
+  .progress-bar{height:4px;background:var(--chalk-panel-light);border-radius:4px;overflow:hidden;margin-bottom:34px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--marigold));transition:width .3s;}
+
+  .equation{
+    font-family:'IBM Plex Mono',monospace;font-weight:700;
+    font-size:56px;text-align:center;letter-spacing:.01em;
+    margin:10px 0 30px;color:var(--cream);
+  }
+  .equation .eq-sign{color:var(--marigold);}
+
+  .fallback-input{
+    display:flex;gap:10px;margin-top:10px;justify-content:center;
+  }
+  .fallback-input input{
+    background:var(--chalk-deep);border:1px solid var(--line);color:var(--cream);
+    font-family:'IBM Plex Mono',monospace;font-size:18px;border-radius:10px;
+    padding:12px 16px;width:140px;text-align:center;
+  }
+  .fallback-input button{
+    background:var(--teal);border:none;color:var(--ink);font-weight:700;
+    border-radius:10px;padding:12px 18px;cursor:pointer;
+  }
+  .cmd-row{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap;}
+  .cmd-btn{
+    background:none;border:1px solid var(--line);color:var(--cream-dim);
+    border-radius:100px;padding:9px 18px;font-size:13px;cursor:pointer;
+  }
+  .cmd-btn:hover{border-color:var(--marigold);color:var(--marigold);}
+
+  .no-speech-note{
+    background:rgba(217,107,77,0.12);border:1px solid rgba(217,107,77,0.4);
+    color:var(--cream);font-size:13px;padding:10px 14px;border-radius:10px;margin-bottom:20px;
+  }
+
+  .result-hero{text-align:center;padding:10px 0 6px;}
+  .result-hero .label{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--cream-dim);}
+  .result-score{
+    font-family:'Fraunces',serif;font-size:64px;font-weight:700;margin:8px 0;
+  }
+  .result-pct{font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--marigold);margin-bottom:14px;}
+  .remark-pill{
+    display:inline-block;padding:8px 20px;border-radius:100px;font-weight:700;font-size:14px;margin-bottom:30px;
+  }
+  .remark-highly{background:rgba(95,169,138,0.2);color:#8FD6B4;}
+  .remark-numerate{background:rgba(95,169,138,0.14);color:#8FD6B4;}
+  .remark-developing{background:rgba(232,163,61,0.18);color:var(--marigold);}
+  .remark-emerging{background:rgba(217,107,77,0.16);color:#F0947A;}
+  .remark-intervention{background:rgba(217,107,77,0.22);color:#F0947A;}
+
+  table{width:100%;border-collapse:collapse;margin-top:10px;}
+  th,td{text-align:left;padding:12px 10px;font-size:13.5px;border-bottom:1px solid var(--line);}
+  th{color:var(--cream-dim);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.06em;}
+  td{font-family:'IBM Plex Mono',monospace;}
+  td.name-cell{font-family:'Inter',sans-serif;font-weight:600;}
+  .status-pill{
+    background:rgba(95,169,138,0.16);color:#8FD6B4;padding:4px 10px;border-radius:100px;font-size:11px;font-weight:700;
+  }
+  .empty-state{color:var(--cream-dim);font-size:14px;padding:30px 0;text-align:center;}
+
+  footer{margin-top:30px;color:var(--cream-dim);font-size:12px;text-align:center;}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="brandbar">
+  <div class="icon-badge" aria-hidden="true">
+    <svg viewBox="0 0 64 64" fill="none">
+      <path d="M16 20h10M21 15v10" stroke="#F6F1E4" stroke-width="4" stroke-linecap="round"/>
+      <path d="M38 20h10" stroke="#E8A33D" stroke-width="4" stroke-linecap="round"/>
+      <path d="M16 44l10-10M16 34l10 10" stroke="#5FA98A" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="40" cy="38" r="1.8" fill="#D96B4D"/>
+      <circle cx="40" cy="46" r="1.8" fill="#D96B4D"/>
+      <path d="M36 42h8" stroke="#D96B4D" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="brand-text">
+    <span class="eyebrow">San Andres National High School</span>
+    <span class="name">Oral Numeracy Test</span>
+  </div>
+  <div class="spacer"></div>
+  <button class="dash-link" id="toDashboardBtn">Teacher Dashboard</button>
+</div>
+
+<!-- LANDING -->
+<div class="card screen active" id="screen-landing">
+  <span class="school-tag">● Ready when you are</span>
+  <h1>Let's check how numbers sound to you.</h1>
+  <p class="sub">This is a speaking test, not a writing test. You'll hear each question and answer out loud — no typing, no tapping once you begin.</p>
+  <ul class="instructions">
+    <li><span class="num">1</span><span>Answer every question <b>out loud</b>. The app listens after each question is read.</span></li>
+    <li><span class="num">2</span><span>Don't know it? Say <b>"Skip"</b> — you'll get another chance at the end.</span></li>
+    <li><span class="num">3</span><span>Didn't catch the question? Say <b>"Repeat"</b> and it will be read again.</span></li>
+    <li><span class="num">4</span><span>You have <b>25 minutes</b> for 25 questions. Your score appears the moment you finish.</span></li>
+  </ul>
+  <button class="btn-primary" id="startBtn">Start Assessment</button>
+  <div id="speechWarnLanding"></div>
+</div>
+
+<!-- NAME CONFIRM -->
+<div class="card screen" id="screen-name">
+  <span class="school-tag">● Step 1 of 2</span>
+  <h1>Please say your complete name.</h1>
+  <p class="sub">Speak clearly into your microphone. We'll show what we heard so you can confirm it.</p>
+  <div class="mic-wrap">
+    <div class="mic-circle" id="nameMic">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z" stroke="#F6F1E4" stroke-width="1.8"/><path d="M19 11a7 7 0 01-14 0M12 18v3" stroke="#F6F1E4" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+    <div class="mic-status" id="nameMicStatus">Listening…</div>
+  </div>
+  <div class="name-display" id="nameDisplay">—</div>
+  <p class="sub" style="text-align:center;margin-bottom:0;">Say <b>"Correct"</b> to continue, or <b>"Repeat Name"</b> to try again.</p>
+  <div class="cmd-row">
+    <button class="cmd-btn" id="nameCorrectBtn">Correct</button>
+    <button class="cmd-btn" id="nameRepeatBtn">Repeat Name</button>
+  </div>
+  <div id="nameFallback" class="fallback-input" style="display:none;">
+    <input type="text" id="nameFallbackInput" placeholder="Type name">
+  </div>
+</div>
+
+<!-- ASSESSMENT -->
+<div class="card screen" id="screen-assessment">
+  <div class="assess-top">
+    <span class="progress-tag" id="progressTag">Question 1 of 25</span>
+    <span class="timer" id="timerTag">25:00</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+  <div class="equation" id="equationText">5 + 6 = ?</div>
+
+  <div class="mic-wrap">
+    <div class="mic-circle" id="qMic">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z" stroke="#F6F1E4" stroke-width="1.8"/><path d="M19 11a7 7 0 01-14 0M12 18v3" stroke="#F6F1E4" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+    <div class="mic-status" id="qMicStatus">Listening…</div>
+    <div class="heard" id="qHeard">&nbsp;</div>
+  </div>
+
+  <div id="qFallback" class="fallback-input" style="display:none;">
+    <input type="text" id="qFallbackInput" inputmode="numeric" placeholder="Answer">
+    <button id="qFallbackSubmit">Submit</button>
+  </div>
+
+  <div class="cmd-row">
+    <button class="cmd-btn" id="skipBtn">Skip</button>
+    <button class="cmd-btn" id="repeatBtn">Repeat</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="card screen" id="screen-results">
+  <div class="result-hero">
+    <div class="label">Assessment Completed</div>
+    <div class="result-score" id="resultScore">21 / 25</div>
+    <div class="result-pct" id="resultPct">84%</div>
+    <div class="remark-pill" id="resultRemark">Numerate</div>
+    <p class="sub" style="margin-bottom:34px;">Thank you for taking the Oral Numeracy Test.<br>Please inform your teacher that you have completed the assessment.</p>
+  </div>
+  <button class="btn-primary" id="doneBtn">Done — Next Learner</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="card screen" id="screen-dashboard">
+  <span class="school-tag">● Teacher view</span>
+  <h1>Class results</h1>
+  <p class="sub">Every learner who has completed the test on this device appears below.</p>
+  <div id="dashTableWrap">
+    <div class="empty-state">No learners have completed the assessment yet on this device.</div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-secondary" id="backToLandingBtn">← Back</button>
+    <button class="btn-primary" id="downloadExcelBtn" style="display:none;">Download Excel Report</button>
+  </div>
+</div>
+
+<footer>Results are kept in this browser session only. Download the Excel report before closing the tab.</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- State ----------
+  const state = {
+    learnerName: "",
+    questions: [],
+    order: [],
+    idx: 0,
+    reviewQueue: [],
+    inReview: false,
+    answers: {}, // qid -> {status:'correct'|'incorrect'|'skipped'|'no-response', spoken, correctAnswer}
+    timeLeft: 25*60,
+    timerHandle: null,
+    startTimestamp: null,
+    finished: false
+  };
+  const completedLearners = []; // session store
+
+  const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const hasSpeech = !!SpeechRecognitionCtor;
+  const hasSynth = 'speechSynthesis' in window;
+
+  function speak(text, cb){
+    if(!hasSynth){ if(cb) cb(); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.98;
+    if(cb) u.onend = cb; else u.onend = null;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+
+  // ---------- Screen switching ----------
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ---------- Question generation ----------
+  function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+  function makeQuestion(id, op){
+    let a,b,answer,text;
+    if(op==='+'){
+      a=randInt(2,50); b=randInt(2,50); answer=a+b; text=`${a} + ${b} = ?`;
+    } else if(op==='-'){
+      a=randInt(5,60); b=randInt(2,a); answer=a-b; text=`${a} − ${b} = ?`;
+    } else if(op==='x'){
+      a=randInt(2,12); b=randInt(2,12); answer=a*b; text=`${a} × ${b} = ?`;
+    } else { // divide, whole-number result
+      b=randInt(2,12); answer=randInt(2,12); a=b*answer; text=`${a} ÷ ${b} = ?`;
+    }
+    return {id, text, answer};
+  }
+
+  function buildQuestionSet(){
+    const ops = ['+','-','x','÷'];
+    const list = [];
+    for(let i=0;i<25;i++){
+      const op = ops[i%4]==='÷' ? '÷' : ops[i%4];
+      const realOp = ['+','-','x','÷'][i%4];
+      list.push(makeQuestion('q'+(i+1), realOp==='÷'?'÷':realOp));
+    }
+    // shuffle
+    for(let i=list.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [list[i],list[j]]=[list[j],list[i]];
+    }
+    return list;
+  }
+
+  // ---------- Spoken word -> number parsing ----------
+  const ONES = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,
+    ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,
+    seventeen:17,eighteen:18,nineteen:19};
+  const TENS = {twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+
+  function wordsToNumber(str){
+    const words = str.toLowerCase().replace(/-/g,' ').split(/\s+/).filter(Boolean);
+    let negative = false;
+    let total = 0, current = 0, found = false;
+    for(let w of words){
+      if(w==='negative'||w==='minus'){ negative = true; continue; }
+      if(w==='and') continue;
+      if(ONES.hasOwnProperty(w)){ current += ONES[w]; found = true; }
+      else if(TENS.hasOwnProperty(w)){ current += TENS[w]; found = true; }
+      else if(w==='hundred'){ current = (current||1)*100; found = true; }
+      else if(w==='thousand'){ total += (current||1)*1000; current = 0; found = true; }
+    }
+    total += current;
+    if(!found) return null;
+    return negative ? -total : total;
+  }
+
+  function parseSpokenAnswer(raw){
+    const t = raw.toLowerCase().trim();
+    const digitMatch = t.match(/-?\d+(\.\d+)?/);
+    if(digitMatch) return parseFloat(digitMatch[0]);
+    const n = wordsToNumber(t);
+    return n;
+  }
+
+  // ---------- Command detection ----------
+  function detectCommand(raw){
+    const t = raw.toLowerCase();
+    if(t.includes('repeat name')) return 'repeat-name';
+    if(t.includes('correct')) return 'correct';
+    if(t.includes('skip')) return 'skip';
+    if(t.includes('repeat')) return 'repeat';
+    return null;
+  }
+
+  // ---------- Recognition helper (single-shot) ----------
+  function listenOnce(onResult, micEl, statusEl){
+    if(!hasSpeech){ return null; }
+    const rec = new SpeechRecognitionCtor();
+    rec.lang = 'en-US';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    if(micEl) micEl.classList.add('listening');
+    if(statusEl) statusEl.textContent = 'Listening…';
+    rec.onresult = (e)=>{
+      const transcript = e.results[0][0].transcript;
+      onResult(transcript);
+    };
+    rec.onerror = ()=>{
+      if(statusEl) statusEl.textContent = 'Didn\u2019t catch that — try again or type below.';
+    };
+    rec.onend = ()=>{
+      if(micEl) micEl.classList.remove('listening');
+    };
+    try{ rec.start(); }catch(e){ /* already started */ }
+    return rec;
+  }
+
+  // ================= LANDING =================
+  if(!hasSpeech){
+    document.getElementById('speechWarnLanding').innerHTML =
+      '<div class="no-speech-note" style="margin-top:18px;">Voice recognition isn\u2019t available in this browser. Try Chrome or Edge for the full spoken experience — a typed fallback will be used instead.</div>';
+  }
+
+  document.getElementById('startBtn').addEventListener('click', ()=>{
+    showScreen('screen-name');
+    beginNameCapture();
+  });
+
+  document.getElementById('toDashboardBtn').addEventListener('click', ()=>{
+    renderDashboard();
+    showScreen('screen-dashboard');
+  });
+  document.getElementById('backToLandingBtn').addEventListener('click', ()=>{
+    showScreen('screen-landing');
+  });
+
+  // ================= NAME CAPTURE =================
+  let nameRec = null;
+  function beginNameCapture(){
+    document.getElementById('nameDisplay').textContent = '—';
+    document.getElementById('nameFallback').style.display = hasSpeech ? 'none' : 'flex';
+    document.getElementById('nameMicStatus').textContent = hasSpeech ? 'Listening…' : 'Type your name below';
+    speak('Please say your complete name.', ()=>{
+      if(hasSpeech){
+        nameRec = listenOnce((transcript)=>{
+          const cmd = detectCommand(transcript);
+          if(cmd==='repeat-name'){ beginNameCapture(); return; }
+          document.getElementById('nameDisplay').textContent = titleCase(transcript);
+          document.getElementById('nameMicStatus').textContent = 'Say "Correct" or "Repeat Name."';
+          speak('If this is correct, say Correct. If not, say Repeat Name.', ()=>{
+            listenNameConfirmation();
+          });
+        }, document.getElementById('nameMic'), document.getElementById('nameMicStatus'));
+      }
+    });
+  }
+
+  function listenNameConfirmation(){
+    if(!hasSpeech) return;
+    listenOnce((transcript)=>{
+      const cmd = detectCommand(transcript);
+      if(cmd==='correct'){ confirmName(); }
+      else if(cmd==='repeat-name'){ beginNameCapture(); }
+      else { listenNameConfirmation(); }
+    }, document.getElementById('nameMic'), document.getElementById('nameMicStatus'));
+  }
+
+  function titleCase(s){
+    return s.trim().split(/\s+/).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+  }
+
+  document.getElementById('nameCorrectBtn').addEventListener('click', confirmName);
+  document.getElementById('nameRepeatBtn').addEventListener('click', beginNameCapture);
+  document.getElementById('nameFallbackInput').addEventListener('keydown', (e)=>{
+    if(e.key==='Enter'){
+      document.getElementById('nameDisplay').textContent = titleCase(e.target.value||'Learner');
+    }
+  });
+
+  function confirmName(){
+    const displayed = document.getElementById('nameDisplay').textContent.trim();
+    const fallbackVal = document.getElementById('nameFallbackInput').value.trim();
+    state.learnerName = (displayed && displayed !== '—') ? displayed : (fallbackVal || 'Learner');
+    startAssessment();
+  }
+
+  // ================= ASSESSMENT =================
+  function startAssessment(){
+    state.questions = buildQuestionSet();
+    state.order = state.questions.map(q=>q.id);
+    state.idx = 0;
+    state.reviewQueue = [];
+    state.inReview = false;
+    state.answers = {};
+    state.timeLeft = 25*60;
+    state.finished = false;
+    document.getElementById('qFallback').style.display = hasSpeech ? 'none' : 'flex';
+    showScreen('screen-assessment');
+    startTimer();
+    askCurrentQuestion();
+  }
+
+  function startTimer(){
+    clearInterval(state.timerHandle);
+    updateTimerDisplay();
+    state.timerHandle = setInterval(()=>{
+      state.timeLeft--;
+      updateTimerDisplay();
+      if(state.timeLeft<=0){
+        clearInterval(state.timerHandle);
+        autoSubmitRemaining();
+      }
+    },1000);
+  }
+
+  function updateTimerDisplay(){
+    const m = Math.floor(state.timeLeft/60), s = state.timeLeft%60;
+    const tag = document.getElementById('timerTag');
+    tag.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    tag.classList.toggle('low', state.timeLeft <= 60);
+  }
+
+  function currentQuestion(){
+    if(!state.inReview){
+      return state.questions.find(q=>q.id===state.order[state.idx]);
+    }
+    return state.questions.find(q=>q.id===state.reviewQueue[state.idx]);
+  }
+
+  function questionNumberLabel(){
+    if(!state.inReview){
+      return `Question ${state.idx+1} of ${state.order.length}`;
+    }
+    return `Second chance ${state.idx+1} of ${state.reviewQueue.length}`;
+  }
+
+  function askCurrentQuestion(){
+    const q = currentQuestion();
+    if(!q){ finishReviewOrAssessment(); return; }
+    document.getElementById('progressTag').textContent = questionNumberLabel();
+    const totalMain = state.order.length;
+    const doneCount = state.inReview ? totalMain : state.idx;
+    document.getElementById('progressFill').style.width = Math.min(100,(doneCount/totalMain)*100)+'%';
+    document.getElementById('equationText').textContent = q.text;
+    document.getElementById('qHeard').textContent = '\u00A0';
+    document.getElementById('qMicStatus').textContent = hasSpeech ? 'Listening…' : 'Type your answer below';
+
+    const ordinal = state.inReview ? `Review question.` : `Question ${state.idx+1}.`;
+    speak(`${ordinal} Answer now.`, ()=>{
+      if(hasSpeech) listenForAnswer();
+    });
+  }
+
+  function listenForAnswer(){
+    listenOnce((transcript)=>{
+      document.getElementById('qHeard').textContent = `Heard: "${transcript}"`;
+      const cmd = detectCommand(transcript);
+      if(cmd==='skip'){ handleSkip(); return; }
+      if(cmd==='repeat'){ speak('Repeating the question.', ()=>{ askCurrentQuestion(); }); return; }
+      const num = parseSpokenAnswer(transcript);
+      submitAnswer(num);
+    }, document.getElementById('qMic'), document.getElementById('qMicStatus'));
+  }
+
+  document.getElementById('skipBtn').addEventListener('click', handleSkip);
+  document.getElementById('repeatBtn').addEventListener('click', ()=>{
+    speak('Repeating the question.', ()=>{ askCurrentQuestion(); });
+  });
+  document.getElementById('qFallbackSubmit').addEventListener('click', ()=>{
+    const v = document.getElementById('qFallbackInput').value;
+    document.getElementById('qFallbackInput').value = '';
+    if(v.trim()==='') { handleSkip(); return; }
+    submitAnswer(parseFloat(v));
+  });
+  document.getElementById('qFallbackInput').addEventListener('keydown', (e)=>{
+    if(e.key==='Enter') document.getElementById('qFallbackSubmit').click();
+  });
+
+  function handleSkip(){
+    const q = currentQuestion();
+    const already = state.answers[q.id];
+    if(state.inReview){
+      // second time being unanswered -> no response
+      state.answers[q.id] = {status:'no-response', spoken:null, correctAnswer:q.answer};
+    } else {
+      state.answers[q.id] = {status:'skipped', spoken:null, correctAnswer:q.answer};
+      state.reviewQueue.push(q.id);
+    }
+    speak('Question skipped.', ()=>{ advance(); });
+  }
+
+  function submitAnswer(num){
+    const q = currentQuestion();
+    const correct = (num !== null && !isNaN(num) && num === q.answer);
+    state.answers[q.id] = {status: correct?'correct':'incorrect', spoken:num, correctAnswer:q.answer};
+    advance();
+  }
+
+  function advance(){
+    if(!state.finished){
+      state.idx++;
+      if(!state.inReview && state.idx >= state.order.length){
+        if(state.reviewQueue.length>0){
+          state.inReview = true;
+          state.idx = 0;
+          askCurrentQuestion();
+        } else {
+          finishAssessment();
+        }
+        return;
+      }
+      if(state.inReview && state.idx >= state.reviewQueue.length){
+        finishAssessment();
+        return;
+      }
+      askCurrentQuestion();
+    }
+  }
+
+  function finishReviewOrAssessment(){
+    finishAssessment();
+  }
+
+  function autoSubmitRemaining(){
+    // mark all unanswered as no-response
+    state.questions.forEach(q=>{
+      if(!state.answers[q.id]){
+        state.answers[q.id] = {status:'no-response', spoken:null, correctAnswer:q.answer};
+      }
+    });
+    finishAssessment();
+  }
+
+  function finishAssessment(){
+    if(state.finished) return;
+    state.finished = true;
+    clearInterval(state.timerHandle);
+    window.speechSynthesis && window.speechSynthesis.cancel();
+
+    let correct=0, incorrect=0, skipped=0;
+    state.questions.forEach(q=>{
+      const a = state.answers[q.id];
+      if(!a){ incorrect++; return; }
+      if(a.status==='correct') correct++;
+      else if(a.status==='incorrect') incorrect++;
+      else skipped++; // skipped or no-response both counted as not-correct/skip bucket
+    });
+    const total = state.questions.length;
+    const pct = Math.round((correct/total)*100);
+    const remark = performanceRemark(pct);
+    const classification = classifyNumerate(pct);
+    const timeUsedSec = (25*60) - state.timeLeft;
+    const timeUsed = `${String(Math.floor(timeUsedSec/60)).padStart(2,'0')}:${String(timeUsedSec%60).padStart(2,'0')}`;
+
+    completedLearners.push({
+      name: state.learnerName,
+      correct, incorrect, skipped, total, pct,
+      remark, classification, timeUsed
+    });
+
+    document.getElementById('resultScore').textContent = `${correct} / ${total}`;
+    document.getElementById('resultPct').textContent = `${pct}%`;
+    const remarkEl = document.getElementById('resultRemark');
+    remarkEl.textContent = remark;
+    remarkEl.className = 'remark-pill ' + remarkClass(remark);
+    showScreen('screen-results');
+  }
+
+  function performanceRemark(pct){
+    if(pct>=90) return 'Highly Numerate';
+    if(pct>=75) return 'Numerate';
+    if(pct>=50) return 'Developing Numeracy';
+    if(pct>=25) return 'Emerging Numeracy';
+    return 'Needs Intensive Intervention';
+  }
+  // 75% is the DepEd-style cut-off: Highly Numerate + Numerate = Numerate group,
+  // everything below (Developing / Emerging / Needs Intensive Intervention) = Non-Numerate.
+  function classifyNumerate(pct){
+    return pct>=75 ? 'Numerate' : 'Non-Numerate';
+  }
+  function remarkClass(remark){
+    return {
+      'Highly Numerate':'remark-highly',
+      'Numerate':'remark-numerate',
+      'Developing Numeracy':'remark-developing',
+      'Emerging Numeracy':'remark-emerging',
+      'Needs Intensive Intervention':'remark-intervention'
+    }[remark] || 'remark-numerate';
+  }
+
+  document.getElementById('doneBtn').addEventListener('click', ()=>{
+    showScreen('screen-landing');
+  });
+
+  // ================= DASHBOARD =================
+  function renderDashboard(){
+    const wrap = document.getElementById('dashTableWrap');
+    const btn = document.getElementById('downloadExcelBtn');
+    if(completedLearners.length===0){
+      wrap.innerHTML = '<div class="empty-state">No learners have completed the assessment yet on this device.</div>';
+      btn.style.display = 'none';
+      return;
+    }
+    let rows = completedLearners.map(l=>`
+      <tr>
+        <td class="name-cell">${escapeHtml(l.name)}</td>
+        <td><span class="status-pill">Completed</span></td>
+        <td>${l.correct}/${l.total}</td>
+        <td>${l.pct}%</td>
+        <td>${l.timeUsed}</td>
+        <td>${escapeHtml(l.remark)}</td>
+        <td><span class="status-pill" style="${l.classification==='Numerate'?'':'background:rgba(217,107,77,0.16);color:#F0947A;'}">${l.classification}</span></td>
+      </tr>`).join('');
+    wrap.innerHTML = `<table>
+      <thead><tr><th>Learner</th><th>Status</th><th>Score</th><th>Percentage</th><th>Time Used</th><th>Remark</th><th>Group</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+    btn.style.display = 'inline-flex';
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  document.getElementById('downloadExcelBtn').addEventListener('click', ()=>{
+    const header = ['Student Name','Score','Percentage','Correct','Incorrect','Skipped','Time Used','Performance Remark','Classification'];
+    const colWidths = [{wch:22},{wch:9},{wch:11},{wch:9},{wch:10},{wch:9},{wch:11},{wch:22},{wch:14}];
+    const toRow = l => [l.name, `${l.correct}/${l.total}`, `${l.pct}%`, l.correct, l.incorrect, l.skipped, l.timeUsed, l.remark, l.classification];
+
+    // Sort so Numerate learners are grouped above Non-Numerate on the "All Results" sheet.
+    const sorted = [...completedLearners].sort((a,b)=>{
+      if(a.classification!==b.classification) return a.classification==='Numerate' ? -1 : 1;
+      return b.pct - a.pct;
+    });
+    const numerateList = completedLearners.filter(l=>l.classification==='Numerate').sort((a,b)=>b.pct-a.pct);
+    const nonNumerateList = completedLearners.filter(l=>l.classification==='Non-Numerate').sort((a,b)=>b.pct-a.pct);
+
+    const wb = XLSX.utils.book_new();
+
+    const wsAll = XLSX.utils.aoa_to_sheet([header, ...sorted.map(toRow)]);
+    wsAll['!cols'] = colWidths;
+    XLSX.utils.book_append_sheet(wb, wsAll, 'All Results');
+
+    const wsNumerate = XLSX.utils.aoa_to_sheet([header, ...numerateList.map(toRow)]);
+    wsNumerate['!cols'] = colWidths;
+    XLSX.utils.book_append_sheet(wb, wsNumerate, 'Numerate');
+
+    const wsNonNumerate = XLSX.utils.aoa_to_sheet([header, ...nonNumerateList.map(toRow)]);
+    wsNonNumerate['!cols'] = colWidths;
+    XLSX.utils.book_append_sheet(wb, wsNonNumerate, 'Non-Numerate');
+
+    XLSX.writeFile(wb, 'Oral_Numeracy_Test_Results.xlsx');
+  });
+
+})();
+</script>
+</body>
+</html>
